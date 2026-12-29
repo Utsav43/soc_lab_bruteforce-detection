@@ -24,7 +24,7 @@ nxc smb 192.168.82.129 -u victim -p ~/passwords.txt   # brute-force the SMB logi
 
 The attack produced five failed attempts (`-`) and one success (`+`) when it reached the correct password.
 
-> **Screenshot:** `01-kali-attack.png`
+![Kali brute-force attack](01-kali-attack.png)
 
 ## 2. Enable Logging (Windows victim)
 
@@ -40,19 +40,19 @@ Windows does not record failed logons by default. This turns that auditing on, s
 ```
 index=main EventCode=4625
 ```
-> **Screenshot:** `02-splunk-4625.png`
+![Failed logons in Splunk](02-Splunk-4625.png)
 
 **Group by account and source** — reveals the attacker's IP (the Kali box, 192.168.82.128):
 ```
 index=main EventCode=4625 | stats count by Account_Name, Source_Network_Address
 ```
-> **Screenshot:** `03-splunk-stats.png`
+![Failures grouped by source](03-splunk-stats.png)
 
 **The detection rule** — fires only when one source produces four or more failures:
 ```
 index=main EventCode=4625 | stats count by Account_Name, Source_Network_Address | where count >= 4
 ```
-> **Screenshot:** `04-splunk-detection.png`
+![Brute-force detection rule](04-splunk-detection.png)
 
 ## What This Demonstrates
 
